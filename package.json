@@ -1,0 +1,34 @@
+{
+  "name": "claude-status",
+  "version": "0.1.0",
+  "description": "Professional statusline for Claude Code CLI",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bun build src/index.ts --target=bun --outfile=dist/index.js --minify",
+    "dev": "bun run src/index.ts",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "install-status": "bun run bin/install.ts",
+    "uninstall-status": "bun run bin/uninstall.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1",
+    "@types/bun": "^1.2.5"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "dist/",
+    "package.json",
+    "tsconfig.json",
+    "vitest.config.ts",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "engines": {
+    "bun": ">=1.0.0"
+  }
+}

@@ -1,0 +1,122 @@
+# claude-status
+
+A statusline for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) that shows model, context usage, rate limits, cost, git info, and more.
+
+Zero runtime dependencies. Secure. Fully configurable.
+
+<!-- Add your screenshot here -->
+![claude-status](screenshot.png)
+
+## Installation
+
+```bash
+git clone https://github.com/estevamavelino/claude-status.git
+cd claude-status
+bun install
+bun run build
+bun run install-status
+```
+
+Restart Claude Code. The statusline appears at the bottom.
+
+## What it shows
+
+- Model name (Opus 4.6, Sonnet, etc.)
+- Context window usage with progress bar
+- Git branch and dirty state
+- Session cost (USD) and duration
+- Rate limits (current, weekly, per-model)
+- Lines added/removed
+- Cumulative tokens (in/out)
+- Thinking mode indicator
+- Vim mode (NORMAL/INSERT)
+- Active agent name
+
+## Changing the theme
+
+Create `~/.config/claude-status/config.json`:
+
+```json
+{
+  "theme": "catppuccin"
+}
+```
+
+Available themes:
+
+| Theme | Style |
+|-------|-------|
+| `default` | Balanced colors, good contrast |
+| `catppuccin` | Soft pastels, easy on the eyes |
+| `tokyonight` | Cool blues and purples |
+| `minimal` | Muted, text-based icons |
+| `neon` | Vibrant, high saturation |
+| `none` | No colors |
+
+Restart Claude Code after changing the theme.
+
+## Hiding components
+
+Don't want to see tokens or vim mode? Disable them:
+
+```json
+{
+  "components": {
+    "tokens": { "enabled": false },
+    "vimMode": { "enabled": false }
+  }
+}
+```
+
+## Changing the layout
+
+Control which components appear on each line:
+
+```json
+{
+  "layout": {
+    "lines": [
+      {
+        "components": ["model", "context", "workspace", "session"],
+        "separator": " | "
+      },
+      {
+        "components": ["rateLimit"],
+        "separator": " | "
+      }
+    ]
+  }
+}
+```
+
+Available components: `model`, `context`, `workspace`, `session`, `linesChanged`, `thinking`, `vimMode`, `agent`, `rateLimit`, `tokens`, `contextWarning`
+
+## Rate limits
+
+Rate limit data is fetched from the Anthropic API. The OAuth token is resolved automatically from:
+
+1. `CLAUDE_STATUS_TOKEN` environment variable
+2. macOS Keychain
+3. Linux Secret Service (`secret-tool`)
+4. `~/.claude/.credentials.json`
+
+If no token is found, the rate limit line is simply omitted.
+
+## Requirements
+
+- [Bun](https://bun.sh) >= 1.0.0
+- Claude Code >= 2.0
+- macOS or Linux
+
+## Removal
+
+```bash
+cd claude-status
+bun run uninstall-status
+```
+
+Removes the statusline config and cleans up all cached data.
+
+## License
+
+MIT

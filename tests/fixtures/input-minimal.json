@@ -1,0 +1,17 @@
+{
+  "model": {
+    "display_name": "Claude Sonnet 4"
+  },
+  "cwd": "/tmp/test",
+  "context_window": {
+    "context_window_size": 200000,
+    "used_percentage": 10
+  },
+  "cost": {
+    "total_cost_usd": 0,
+    "total_duration_ms": 60000,
+    "total_api_duration_ms": 30000,
+    "total_lines_added": 0,
+    "total_lines_removed": 0
+  }
+}
