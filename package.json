@@ -1,9 +1,12 @@
 {
-  "name": "claude-status",
+  "name": "@whallysson/claude-status",
   "version": "0.1.0",
   "description": "Professional statusline for Claude Code CLI",
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "claude-status": "bin/cli.cjs"
+  },
   "scripts": {
     "build": "bun build src/index.ts --target=bun --outfile=dist/index.js --minify",
     "dev": "bun run src/index.ts",
@@ -19,12 +22,9 @@
     "@types/bun": "^1.2.5"
   },
   "files": [
-    "src/",
-    "bin/",
+    "bin/cli.cjs",
     "dist/",
-    "package.json",
-    "tsconfig.json",
-    "vitest.config.ts",
+    "README.md",
     "LICENSE"
   ],
   "license": "MIT",

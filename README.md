@@ -5,19 +5,25 @@ A statusline for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) t
 Zero runtime dependencies. Secure. Fully configurable.
 
 <!-- Add your screenshot here -->
-![claude-status](screenshot.png)
+![claude-status](demo.png)
 
 ## Installation
 
 ```bash
-git clone https://github.com/estevamavelino/claude-status.git
+npx @whallysson/claude-status
+```
+
+Restart Claude Code. The statusline appears at the bottom.
+
+### From source
+
+```bash
+git clone https://github.com/whallysson/claude-status.git
 cd claude-status
 bun install
 bun run build
 bun run install-status
 ```
-
-Restart Claude Code. The statusline appears at the bottom.
 
 ## What it shows
 
@@ -104,15 +110,14 @@ If no token is found, the rate limit line is simply omitted.
 
 ## Requirements
 
-- [Bun](https://bun.sh) >= 1.0.0
+- [Bun](https://bun.sh) >= 1.0.0 (or Node.js >= 18)
 - Claude Code >= 2.0
 - macOS or Linux
 
 ## Removal
 
 ```bash
-cd claude-status
-bun run uninstall-status
+npx @whallysson/claude-status --uninstall
 ```
 
 Removes the statusline config and cleans up all cached data.
