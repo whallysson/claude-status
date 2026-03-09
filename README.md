@@ -5,7 +5,7 @@ A statusline for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) t
 Zero runtime dependencies. Secure. Fully configurable.
 
 <!-- Add your screenshot here -->
-![claude-status](demo.png)
+![claude-status](https://raw.githubusercontent.com/whallysson/claude-status/main/demo.png)
 
 ## Installation
 

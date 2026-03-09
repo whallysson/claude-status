@@ -1,6 +1,6 @@
 {
   "name": "@whallysson/claude-status",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Professional statusline for Claude Code CLI",
   "type": "module",
   "main": "dist/index.js",
@@ -27,6 +27,21 @@
     "README.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/whallysson/claude-status.git"
+  },
+  "homepage": "https://github.com/whallysson/claude-status",
+  "bugs": "https://github.com/whallysson/claude-status/issues",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "statusline",
+    "cli",
+    "anthropic",
+    "terminal"
+  ],
+  "author": "Whallysson Avelino <whallysson.dev@gmail.com>",
   "license": "MIT",
   "engines": {
     "bun": ">=1.0.0"
