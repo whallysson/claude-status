@@ -10,7 +10,7 @@ Zero runtime dependencies. Secure. Fully configurable.
 ## Installation
 
 ```bash
-npx @whallysson/claude-status
+npx @whallysson/claude-status@latest
 ```
 
 Restart Claude Code. The statusline appears at the bottom.
@@ -113,7 +113,7 @@ This feature is only available for Pro and Max subscribers. On Free plans, the r
 ## Removal
 
 ```bash
-npx @whallysson/claude-status --uninstall
+npx @whallysson/claude-status@latest --uninstall
 ```
 
 Removes the statusline config from Claude Code settings.
