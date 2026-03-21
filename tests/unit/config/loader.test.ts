@@ -1,23 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { getDefaultConfig } from '../../../src/config/defaults';
 
-// Mock fs and platform utilities before importing the module under test
-vi.mock('fs', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('fs')>();
-  return {
-    ...actual,
-    existsSync: vi.fn(() => false),
-    readFileSync: vi.fn(() => ''),
-  };
-});
+vi.mock('fs', () => ({
+  existsSync: vi.fn(() => false),
+  readFileSync: vi.fn(() => ''),
+}));
 
-vi.mock('../../../src/utils/platform', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../src/utils/platform')>();
-  return {
-    ...actual,
-    getConfigDir: vi.fn(() => '/mock/config/dir'),
-  };
-});
+vi.mock('../../../src/utils/platform', () => ({
+  getConfigDir: vi.fn(() => '/mock/config/dir'),
+  getCacheDir: vi.fn(() => '/mock/cache/dir'),
+  getPlatform: vi.fn(() => 'darwin'),
+  getClaudeSettingsPath: vi.fn(() => '/mock/.claude/settings.json'),
+  getClaudeDir: vi.fn(() => '/mock/.claude'),
+}));
 
 import { loadConfig } from '../../../src/config/loader';
 import { existsSync, readFileSync } from 'fs';
@@ -47,7 +42,6 @@ describe('loadConfig', () => {
 
     const result = loadConfig();
     expect(result.theme).toBe('minimal');
-    // Rest merged with defaults
     expect(result.components).toEqual(getDefaultConfig().components);
   });
 

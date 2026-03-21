@@ -43,33 +43,3 @@ export function formatPercent(value: number): string {
   const clamped = Math.max(0, Math.min(100, value));
   return `${Math.round(clamped)}%`;
 }
-
-/**
- * Formats ISO 8601 timestamp to short local time.
- * e.g. "2026-03-09T15:30:00Z" -> "3:30pm"
- */
-export function formatResetTime(isoString: string): string {
-  try {
-    const date = new Date(isoString);
-    if (isNaN(date.getTime())) return '';
-
-    const now = new Date();
-    const isToday =
-      date.getDate() === now.getDate() &&
-      date.getMonth() === now.getMonth() &&
-      date.getFullYear() === now.getFullYear();
-
-    const hours = date.getHours();
-    const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? 'pm' : 'am';
-    const h = hours % 12 || 12;
-    const m = minutes > 0 ? `:${String(minutes).padStart(2, '0')}` : '';
-
-    if (isToday) return `${h}${m}${ampm}`;
-
-    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-    return `${months[date.getMonth()]} ${date.getDate()}, ${h}${m}${ampm}`;
-  } catch {
-    return '';
-  }
-}

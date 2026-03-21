@@ -1,5 +1,4 @@
 import type { Config } from '../types';
-import { getCacheDir } from '../utils/platform';
 
 export function getDefaultConfig(): Config {
   return {
@@ -7,11 +6,11 @@ export function getDefaultConfig(): Config {
     layout: {
       lines: [
         {
-          components: ['model', 'context', 'workspace', 'session', 'linesChanged', 'thinking', 'vimMode', 'agent'],
+          components: ['model', 'context', 'workspace', 'session', 'linesChanged', 'vimMode', 'agent'],
           separator: ' \u2502 ',
         },
         {
-          components: ['rateLimit'],
+          components: ['rateLimit', 'thinking'],
           separator: ' \u2502 ',
         },
         {
@@ -24,7 +23,7 @@ export function getDefaultConfig(): Config {
       model: { enabled: true },
       context: {
         enabled: true,
-        bar: { width: 10, filled: '', empty: '' }, // empty = use theme defaults
+        bar: { width: 10, filled: '', empty: '' },
         thresholds: { warning: 50, danger: 80 },
       },
       workspace: {
@@ -40,18 +39,9 @@ export function getDefaultConfig(): Config {
       thinking: { enabled: true },
       rateLimit: {
         enabled: true,
-        showFiveHour: true,
-        showWeekly: true,
-        showExtra: true,
-        showSonnet: true,
-        showOpus: true,
         bar: { width: 10 },
-        labels: {
-          fiveHour: 'current',
-          weekly: 'weekly',
-          extra: 'extra',
-        },
       },
+      mascot: { enabled: true },
       vimMode: { enabled: true },
       agent: { enabled: true },
       linesChanged: { enabled: true },
@@ -59,9 +49,7 @@ export function getDefaultConfig(): Config {
       contextWarning: { enabled: true },
     },
     cache: {
-      usageTtl: 60_000,  // 60s
-      gitTtl: 5_000,     // 5s
-      dir: getCacheDir(),
+      gitTtl: 5_000,
     },
     terminal: {
       forceColor: 'auto',

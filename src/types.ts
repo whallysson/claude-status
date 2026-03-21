@@ -37,6 +37,16 @@ export interface StatusLineInput {
     } | null;
   };
   exceeds_200k_tokens: boolean;
+  rate_limits?: {
+    five_hour?: {
+      used_percentage: number;
+      resets_at: number;
+    };
+    seven_day?: {
+      used_percentage: number;
+      resets_at: number;
+    };
+  };
   vim?: {
     mode: 'NORMAL' | 'INSERT';
   };
@@ -65,12 +75,6 @@ export interface ThresholdConfig {
   danger: number;
 }
 
-export interface RateLimitLabels {
-  fiveHour: string;
-  weekly: string;
-  extra: string;
-}
-
 export interface ComponentsConfig {
   model: { enabled: boolean };
   context: {
@@ -91,14 +95,9 @@ export interface ComponentsConfig {
   thinking: { enabled: boolean };
   rateLimit: {
     enabled: boolean;
-    showFiveHour: boolean;
-    showWeekly: boolean;
-    showExtra: boolean;
-    showSonnet: boolean;
-    showOpus: boolean;
     bar: Pick<BarConfig, 'width'>;
-    labels: RateLimitLabels;
   };
+  mascot: { enabled: boolean };
   vimMode: { enabled: boolean };
   agent: { enabled: boolean };
   linesChanged: { enabled: boolean };
@@ -112,15 +111,13 @@ export interface LayoutLine {
 }
 
 export interface Config {
-  theme: 'default' | 'minimal' | 'neon' | 'none';
+  theme: 'default' | 'minimal' | 'neon' | 'none' | 'catppuccin' | 'tokyonight';
   layout: {
     lines: LayoutLine[];
   };
   components: ComponentsConfig;
   cache: {
-    usageTtl: number;
     gitTtl: number;
-    dir: string;
   };
   terminal: {
     forceColor: 'truecolor' | '256' | '16' | 'none' | 'auto';
@@ -180,24 +177,6 @@ export interface Component {
 
 // --- Services ---
 
-export interface UsageBucket {
-  utilization: number; // Integer percentage (0-100), NOT a fraction
-  resets_at: string;
-}
-
-export interface UsageResponse {
-  five_hour: UsageBucket;
-  seven_day: UsageBucket;
-  seven_day_sonnet?: UsageBucket | null;
-  seven_day_opus?: UsageBucket | null;
-  extra_usage?: {
-    is_enabled: boolean;
-    utilization: number | null;
-    used_credits: number | null;
-    monthly_limit: number | null;
-  };
-}
-
 export interface GitInfo {
   branch: string | null;
   dirty: boolean;
@@ -205,10 +184,3 @@ export interface GitInfo {
   modified: number;
 }
 
-// --- Cache ---
-
-export interface CacheEntry<T> {
-  data: T;
-  timestamp: number;
-  ttl: number;
-}

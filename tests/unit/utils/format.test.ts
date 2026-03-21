@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDuration, formatCost, formatTokens, formatPercent, formatResetTime } from '../../../src/utils/format';
+import { formatDuration, formatCost, formatTokens, formatPercent } from '../../../src/utils/format';
 
 describe('formatDuration', () => {
   it('formats seconds', () => {
@@ -59,18 +59,5 @@ describe('formatPercent', () => {
   it('clamps to 0-100', () => {
     expect(formatPercent(-10)).toBe('0%');
     expect(formatPercent(150)).toBe('100%');
-  });
-});
-
-describe('formatResetTime', () => {
-  it('returns empty string for invalid input', () => {
-    expect(formatResetTime('')).toBe('');
-    expect(formatResetTime('not-a-date')).toBe('');
-  });
-
-  it('formats valid date', () => {
-    const result = formatResetTime('2026-03-09T15:30:00Z');
-    expect(result).toBeTruthy();
-    expect(result.length).toBeGreaterThan(0);
   });
 });

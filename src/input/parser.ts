@@ -106,6 +106,32 @@ export function parseInput(raw: string): StatusLineInput | null {
     exceeds_200k_tokens: safeBool(data.exceeds_200k_tokens, false),
   };
 
+  // Rate limits (provided by Claude Code stdin since v2.1.80, Pro/Max only)
+  if (data.rate_limits && typeof data.rate_limits === 'object') {
+    const rl = data.rate_limits as Record<string, unknown>;
+    const rateLimits: StatusLineInput['rate_limits'] = {};
+
+    const fiveHour = safeObject(rl.five_hour);
+    if (typeof fiveHour.used_percentage === 'number' && typeof fiveHour.resets_at === 'number') {
+      rateLimits.five_hour = {
+        used_percentage: fiveHour.used_percentage,
+        resets_at: fiveHour.resets_at,
+      };
+    }
+
+    const sevenDay = safeObject(rl.seven_day);
+    if (typeof sevenDay.used_percentage === 'number' && typeof sevenDay.resets_at === 'number') {
+      rateLimits.seven_day = {
+        used_percentage: sevenDay.used_percentage,
+        resets_at: sevenDay.resets_at,
+      };
+    }
+
+    if (rateLimits.five_hour || rateLimits.seven_day) {
+      result.rate_limits = rateLimits;
+    }
+  }
+
   // Optional fields
   if (data.vim && typeof data.vim === 'object') {
     const vim = data.vim as Record<string, unknown>;

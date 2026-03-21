@@ -1,79 +1,84 @@
-import type { Component, StatusLineInput, RenderContext, UsageResponse } from '../types';
+import type { Component, StatusLineInput, RenderContext } from '../types';
 import { fg } from '../render/ansi';
 import { progressBar } from '../render/layout';
-import { formatPercent, formatResetTime, formatCost } from '../utils/format';
+import { formatPercent } from '../utils/format';
 
 /**
- * Renders a single rate limit bar.
+ * Renders a rate limit bar from stdin data (provided by Claude Code since v2.1.80).
+ * Only renders for Pro/Max subscribers -- field is absent on Free/API plans.
  */
-function renderUsageBar(
+function renderBar(
   label: string,
-  utilization: number,
-  resetTime: string,
+  usedPercent: number,
+  resetsAt: number,
   ctx: RenderContext,
 ): string {
-  // API returns utilization as integer percentage (0-100)
-  const percent = utilization;
   const { colors } = ctx.theme;
   const barWidth = ctx.config.components.rateLimit.bar.width;
 
-  const color = percent >= 90 ? colors.danger
-    : percent >= 70 ? colors.warning
-    : percent >= 50 ? colors.warning
+  const color = usedPercent >= 90 ? colors.danger
+    : usedPercent >= 50 ? colors.warning
     : colors.success;
 
   const bar = progressBar(
-    percent,
+    usedPercent,
     barWidth,
     ctx.theme.bar.filled,
     ctx.theme.bar.empty,
     (t) => fg(color, t, ctx.colorMode),
-    (t) => fg(ctx.theme.colors.muted, t, ctx.colorMode),
+    (t) => fg(colors.muted, t, ctx.colorMode),
   );
 
-  const pctStr = fg(color, formatPercent(percent), ctx.colorMode);
-  const resetStr = formatResetTime(resetTime);
-  const resetIcon = ctx.theme.icons.reset;
-  const resetLabel = resetStr ? fg(ctx.theme.colors.muted, ` ${resetIcon} ${resetStr}`, ctx.colorMode) : '';
+  const pctStr = fg(color, formatPercent(usedPercent), ctx.colorMode);
+  const resetStr = formatResetEpoch(resetsAt);
+  const resetLabel = resetStr
+    ? fg(colors.muted, ` ${ctx.theme.icons.reset} ${resetStr}`, ctx.colorMode)
+    : '';
 
-  return `${fg(ctx.theme.colors.muted, label, ctx.colorMode)} ${bar} ${pctStr}${resetLabel}`;
+  return `${fg(colors.muted, label, ctx.colorMode)} ${bar} ${pctStr}${resetLabel}`;
+}
+
+function formatResetEpoch(epochSeconds: number): string {
+  if (!epochSeconds) return '';
+  try {
+    const date = new Date(epochSeconds * 1000);
+    if (isNaN(date.getTime())) return '';
+
+    const now = new Date();
+    const isToday =
+      date.getDate() === now.getDate() &&
+      date.getMonth() === now.getMonth() &&
+      date.getFullYear() === now.getFullYear();
+
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? 'pm' : 'am';
+    const h = hours % 12 || 12;
+    const m = minutes > 0 ? `:${String(minutes).padStart(2, '0')}` : '';
+
+    if (isToday) return `${h}${m}${ampm}`;
+
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    return `${months[date.getMonth()]} ${date.getDate()}, ${h}${m}${ampm}`;
+  } catch {
+    return '';
+  }
 }
 
 export const rateLimitComponent: Component = {
   id: 'rateLimit',
-  render(_input: StatusLineInput, ctx: RenderContext): string | null {
-    const usage = getCurrentUsageData();
-    if (!usage) return null;
+  render(input: StatusLineInput, ctx: RenderContext): string | null {
+    const rl = input.rate_limits;
+    if (!rl) return null;
 
-    const config = ctx.config.components.rateLimit;
-    const { labels } = config;
     const parts: string[] = [];
 
-    if (config.showFiveHour && usage.five_hour) {
-      parts.push(renderUsageBar(labels.fiveHour, usage.five_hour.utilization, usage.five_hour.resets_at, ctx));
+    if (rl.five_hour) {
+      parts.push(renderBar('current', rl.five_hour.used_percentage, rl.five_hour.resets_at, ctx));
     }
 
-    if (config.showWeekly && usage.seven_day) {
-      parts.push(renderUsageBar(labels.weekly, usage.seven_day.utilization, usage.seven_day.resets_at, ctx));
-    }
-
-    // Per-model breakdown
-    if (config.showSonnet && usage.seven_day_sonnet) {
-      parts.push(renderUsageBar('sonnet', usage.seven_day_sonnet.utilization, usage.seven_day_sonnet.resets_at, ctx));
-    }
-
-    if (config.showOpus && usage.seven_day_opus) {
-      parts.push(renderUsageBar('opus', usage.seven_day_opus.utilization, usage.seven_day_opus.resets_at, ctx));
-    }
-
-    if (config.showExtra && usage.extra_usage?.is_enabled) {
-      const extra = usage.extra_usage;
-      if (extra.used_credits != null && extra.monthly_limit != null) {
-        const usedUsd = extra.used_credits / 100;
-        const limitUsd = extra.monthly_limit / 100;
-        const extraStr = `${fg(ctx.theme.colors.muted, labels.extra, ctx.colorMode)} ${fg(ctx.theme.colors.warning, `${formatCost(usedUsd)}/${formatCost(limitUsd)}`, ctx.colorMode)}`;
-        parts.push(extraStr);
-      }
+    if (rl.seven_day) {
+      parts.push(renderBar('weekly', rl.seven_day.used_percentage, rl.seven_day.resets_at, ctx));
     }
 
     if (parts.length === 0) return null;
@@ -82,14 +87,3 @@ export const rateLimitComponent: Component = {
     return parts.join(separator);
   },
 };
-
-// Usage data injected externally (async fetch in index.ts)
-let usageData: UsageResponse | null = null;
-
-export function setUsageData(data: UsageResponse | null): void {
-  usageData = data;
-}
-
-function getCurrentUsageData(): UsageResponse | null {
-  return usageData;
-}

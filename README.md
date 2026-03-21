@@ -27,16 +27,17 @@ bun run install-status
 
 ## What it shows
 
-- Model name (Opus 4.6, Sonnet, etc.)
+- Model name with plan tier (Max, Pro, Free)
 - Context window usage with progress bar
 - Git branch and dirty state
 - Session cost (USD) and duration
-- Rate limits (current, weekly, per-model)
+- Rate limits (current and weekly, Pro/Max only)
 - Lines added/removed
 - Cumulative tokens (in/out)
 - Thinking mode indicator
 - Vim mode (NORMAL/INSERT)
 - Active agent name
+- Animated mascot (idle blink, active jumping jacks)
 
 ## Changing the theme
 
@@ -95,18 +96,13 @@ Control which components appear on each line:
 }
 ```
 
-Available components: `model`, `context`, `workspace`, `session`, `linesChanged`, `thinking`, `vimMode`, `agent`, `rateLimit`, `tokens`, `contextWarning`
+Available components: `model`, `context`, `workspace`, `session`, `linesChanged`, `thinking`, `vimMode`, `agent`, `rateLimit`, `tokens`, `contextWarning`, `mascot`
 
 ## Rate limits
 
-Rate limit data is fetched from the Anthropic API. The OAuth token is resolved automatically from:
+Rate limit data comes directly from Claude Code via stdin (available since v2.1.80). No API tokens or external calls are needed.
 
-1. `CLAUDE_STATUS_TOKEN` environment variable
-2. macOS Keychain
-3. Linux Secret Service (`secret-tool`)
-4. `~/.claude/.credentials.json`
-
-If no token is found, the rate limit line is simply omitted.
+This feature is only available for Pro and Max subscribers. On Free plans, the rate limit line is simply omitted.
 
 ## Requirements
 
@@ -120,7 +116,7 @@ If no token is found, the rate limit line is simply omitted.
 npx @whallysson/claude-status --uninstall
 ```
 
-Removes the statusline config and cleans up all cached data.
+Removes the statusline config from Claude Code settings.
 
 ## License
 

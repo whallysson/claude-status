@@ -2,25 +2,17 @@ import { spawnSync } from 'child_process';
 import type { GitInfo } from '../types';
 import { sanitizePath } from '../utils/sanitize';
 
-const GIT_TIMEOUT = 1000; // 1s max por comando git
+const GIT_TIMEOUT = 1500;
 
-// In-memory cache (process lives for a single invocation but may have multiple calls)
 let cachedGitInfo: GitInfo | null = null;
 let cachedCwd: string = '';
 let lastGitCheck = 0;
-let gitCacheTtl = 5000; // 5s default, can be overridden
+let gitCacheTtl = 5000;
 
-/**
- * Sets the git cache TTL (called from config).
- */
 export function setGitCacheTtl(ttl: number): void {
   gitCacheTtl = ttl;
 }
 
-/**
- * Returns git info for the given directory.
- * Uses in-memory cache with configurable TTL.
- */
 export function getGitInfo(cwd: string): GitInfo | null {
   const safeCwd = sanitizePath(cwd);
   if (!safeCwd) return null;
@@ -40,59 +32,53 @@ export function getGitInfo(cwd: string): GitInfo | null {
   return info;
 }
 
+/**
+ * Single spawn: git status --branch --porcelain=v2
+ * Porcelain v2 output:
+ *   # branch.oid <hash>
+ *   # branch.head <name>  (or "(detached)" for detached HEAD)
+ *   1 <XY> ... <path>     (tracked changed)
+ *   ? <path>              (untracked)
+ */
 function fetchGitInfo(cwd: string): GitInfo | null {
-  // Check if it's a git repository
-  const checkResult = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
+  const result = spawnSync('git', ['status', '--branch', '--porcelain=v2'], {
     cwd,
     timeout: GIT_TIMEOUT,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
-  if (checkResult.status !== 0) return null;
+  if (result.status !== 0) return null;
 
-  // Branch
-  const branchResult = spawnSync('git', ['symbolic-ref', '--short', 'HEAD'], {
-    cwd,
-    timeout: GIT_TIMEOUT,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-
+  const output = result.stdout?.toString() ?? '';
   let branch: string | null = null;
-  if (branchResult.status === 0 && branchResult.stdout) {
-    branch = branchResult.stdout.toString().trim();
-  } else {
-    // Detached HEAD -- show short hash
-    const hashResult = spawnSync('git', ['rev-parse', '--short', 'HEAD'], {
-      cwd,
-      timeout: GIT_TIMEOUT,
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-    if (hashResult.status === 0 && hashResult.stdout) {
-      branch = hashResult.stdout.toString().trim();
-    }
-  }
-
-  // Status (dirty + staged)
-  const statusResult = spawnSync('git', ['status', '--porcelain'], {
-    cwd,
-    timeout: GIT_TIMEOUT,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-
+  let oid: string | null = null;
   let dirty = false;
   let staged = 0;
   let modified = 0;
 
-  if (statusResult.status === 0 && statusResult.stdout) {
-    const lines = statusResult.stdout.toString().trim().split('\n').filter(Boolean);
-    dirty = lines.length > 0;
-
-    for (const line of lines) {
-      const indexChar = line[0];
-      const workChar = line[1];
-      if (indexChar && indexChar !== ' ' && indexChar !== '?') staged++;
-      if (workChar && workChar !== ' ' && workChar !== '?') modified++;
+  for (const line of output.split('\n')) {
+    if (line.startsWith('# branch.head ')) {
+      const head = line.slice(14);
+      branch = head === '(detached)' ? null : head;
+    } else if (line.startsWith('# branch.oid ')) {
+      oid = line.slice(13);
+    } else if (line.startsWith('1 ') || line.startsWith('2 ')) {
+      // Changed entry: "1 XY ..." or "2 XY ..." (rename)
+      dirty = true;
+      const xy = line.slice(2, 4);
+      if (xy[0] !== '.') staged++;
+      if (xy[1] !== '.') modified++;
+    } else if (line.startsWith('u ')) {
+      // Unmerged entry
+      dirty = true;
+      modified++;
+    } else if (line.startsWith('? ')) {
+      dirty = true;
     }
+  }
+
+  if (branch === null && oid && oid !== '(initial)') {
+    branch = oid.slice(0, 7);
   }
 
   return { branch, dirty, staged, modified };

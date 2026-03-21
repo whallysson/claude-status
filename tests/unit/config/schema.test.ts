@@ -95,8 +95,7 @@ describe('validateConfig', () => {
   });
 
   it('merges cache config partially', () => {
-    const result = validateConfig({ cache: { usageTtl: 30_000 } });
-    expect(result.cache.usageTtl).toBe(30_000);
-    expect(result.cache.gitTtl).toBe(getDefaultConfig().cache.gitTtl);
+    const result = validateConfig({ cache: { gitTtl: 10_000 } });
+    expect(result.cache.gitTtl).toBe(10_000);
   });
 });
