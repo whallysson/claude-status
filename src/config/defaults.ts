@@ -14,7 +14,7 @@ export function getDefaultConfig(): Config {
           separator: ' \u2502 ',
         },
         {
-          components: ['tokens', 'contextWarning'],
+          components: ['tokens', 'tokenSpeed', 'contextUsage', 'contextWarning'],
           separator: ' \u2502 ',
         },
       ],
@@ -46,6 +46,8 @@ export function getDefaultConfig(): Config {
       agent: { enabled: true },
       linesChanged: { enabled: true },
       tokens: { enabled: true },
+      tokenSpeed: { enabled: true },
+      contextUsage: { enabled: true },
       contextWarning: { enabled: true },
     },
     cache: {

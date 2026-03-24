@@ -34,6 +34,8 @@ bun run install-status
 - Rate limits (current and weekly, Pro/Max only)
 - Lines added/removed
 - Cumulative tokens (in/out)
+- Token generation speed (tok/s)
+- Context window token usage (used/total)
 - Thinking mode indicator
 - Vim mode (NORMAL/INSERT)
 - Active agent name
@@ -96,7 +98,7 @@ Control which components appear on each line:
 }
 ```
 
-Available components: `model`, `context`, `workspace`, `session`, `linesChanged`, `thinking`, `vimMode`, `agent`, `rateLimit`, `tokens`, `contextWarning`, `mascot`
+Available components: `model`, `context`, `workspace`, `session`, `linesChanged`, `thinking`, `vimMode`, `agent`, `rateLimit`, `tokens`, `tokenSpeed`, `contextUsage`, `contextWarning`, `mascot`
 
 ## Rate limits
 

@@ -1,6 +1,6 @@
 {
   "name": "@whallysson/claude-status",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Professional statusline for Claude Code CLI",
   "type": "module",
   "main": "dist/index.js",

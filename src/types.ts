@@ -102,6 +102,8 @@ export interface ComponentsConfig {
   agent: { enabled: boolean };
   linesChanged: { enabled: boolean };
   tokens: { enabled: boolean };
+  tokenSpeed: { enabled: boolean };
+  contextUsage: { enabled: boolean };
   contextWarning: { enabled: boolean };
 }
 

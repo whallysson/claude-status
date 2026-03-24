@@ -9,6 +9,8 @@ import { vimModeComponent } from './vim-mode';
 import { agentComponent } from './agent';
 import { linesChangedComponent } from './lines-changed';
 import { tokensComponent } from './tokens';
+import { tokenSpeedComponent } from './token-speed';
+import { contextUsageComponent } from './context-usage';
 import { contextWarningComponent } from './context-warning';
 
 const allComponents: Component[] = [
@@ -22,6 +24,8 @@ const allComponents: Component[] = [
   agentComponent,
   linesChangedComponent,
   tokensComponent,
+  tokenSpeedComponent,
+  contextUsageComponent,
   contextWarningComponent,
 ];
 
@@ -38,6 +42,8 @@ export function buildComponentMap(config: Config): Map<string, Component> {
     agent: config.components.agent.enabled,
     linesChanged: config.components.linesChanged.enabled,
     tokens: config.components.tokens.enabled,
+    tokenSpeed: config.components.tokenSpeed.enabled,
+    contextUsage: config.components.contextUsage.enabled,
     contextWarning: config.components.contextWarning.enabled,
   };
 
