@@ -4,18 +4,50 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { readFileSync, writeFileSync } from 'fs';
 
-// --- Activity detection ---
+// --- Activity detection (hook-based, inspired by masko-code) ---
 
-const ACTIVE_MARKER = join(tmpdir(), `claude-status-active-${process.getuid?.() ?? 0}`);
-const ACTIVE_WINDOW_MS = 5_000;
+export const STATE_MARKER = join(tmpdir(), `claude-status-state-${process.getuid?.() ?? 0}`);
+const HASH_MARKER = join(tmpdir(), `claude-status-active-${process.getuid?.() ?? 0}`);
+const STALE_THRESHOLD_S = 60;
+const HASH_WINDOW_MS = 5_000;
+
+const RUNNING_EVENTS = new Set([
+  'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure',
+]);
 
 /**
- * Activity = output counters changed recently.
- * Uses total_output_tokens + total_api_duration_ms (NOT input_tokens -- those can
- * fluctuate without Claude executing). Persists last-change timestamp in marker file
- * and considers Claude "active" if counters changed within the last 5s.
+ * Hook-based activity detection. Claude Code hooks write EVENT:TIMESTAMP to a
+ * marker file in real time. Running events (PreToolUse, UserPromptSubmit, etc.)
+ * mean Claude is active. Stop means idle. Falls back to hash heuristic when
+ * hooks are not installed.
  */
 function detectActivity(input: StatusLineInput): 'active' | 'idle' {
+  const hookState = readHookState();
+  if (hookState !== null) return hookState;
+  return detectActivityFallback(input);
+}
+
+function readHookState(): 'active' | 'idle' | null {
+  try {
+    const raw = readFileSync(STATE_MARKER, 'utf-8').trim();
+    const sep = raw.indexOf(':');
+    if (sep < 1) return null;
+
+    const event = raw.slice(0, sep);
+    const timestamp = parseInt(raw.slice(sep + 1), 10);
+    if (isNaN(timestamp)) return null;
+
+    const ageS = Math.floor(Date.now() / 1000) - timestamp;
+    if (ageS > STALE_THRESHOLD_S) return 'idle';
+
+    return RUNNING_EVENTS.has(event) ? 'active' : 'idle';
+  } catch {
+    return null;
+  }
+}
+
+/** Legacy fallback: hash of output counters, 5s window */
+function detectActivityFallback(input: StatusLineInput): 'active' | 'idle' {
   const currentHash =
     input.context_window.total_output_tokens +
     input.cost.total_api_duration_ms;
@@ -23,7 +55,7 @@ function detectActivity(input: StatusLineInput): 'active' | 'idle' {
   let prevHash = -1;
   let lastChangeTime = 0;
   try {
-    const raw = readFileSync(ACTIVE_MARKER, 'utf-8');
+    const raw = readFileSync(HASH_MARKER, 'utf-8');
     const sep = raw.indexOf(':');
     if (sep > 0) {
       prevHash = parseInt(raw.slice(0, sep), 10);
@@ -37,10 +69,10 @@ function detectActivity(input: StatusLineInput): 'active' | 'idle' {
   }
 
   try {
-    writeFileSync(ACTIVE_MARKER, `${currentHash}:${lastChangeTime}`, { mode: 0o600 });
+    writeFileSync(HASH_MARKER, `${currentHash}:${lastChangeTime}`, { mode: 0o600 });
   } catch { /* best-effort */ }
 
-  return (lastChangeTime > 0 && (now - lastChangeTime) < ACTIVE_WINDOW_MS) ? 'active' : 'idle';
+  return (lastChangeTime > 0 && (now - lastChangeTime) < HASH_WINDOW_MS) ? 'active' : 'idle';
 }
 
 // --- Animation frames (all lines exactly 9 chars = MASCOT_WIDTH) ---

@@ -20,10 +20,12 @@ Restart Claude Code. The statusline appears at the bottom.
 ```bash
 git clone https://github.com/whallysson/claude-status.git
 cd claude-status
-bun install
-bun run build
-bun run install-status
+npm install
+npm run build
+npm run install-status
 ```
+
+The project scripts are package-manager agnostic. You can use `npm`, `pnpm`, or `bun` as long as dependencies are installed.
 
 ## What it shows
 
@@ -108,7 +110,7 @@ This feature is only available for Pro and Max subscribers. On Free plans, the r
 
 ## Requirements
 
-- [Bun](https://bun.sh) >= 1.0.0 (or Node.js >= 18)
+- Node.js >= 18
 - Claude Code >= 2.0
 - macOS or Linux
 

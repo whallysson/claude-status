@@ -3,27 +3,29 @@
   "version": "0.3.0",
   "description": "Professional statusline for Claude Code CLI",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist/index.cjs",
   "bin": {
     "claude-status": "bin/cli.cjs"
   },
   "scripts": {
-    "build": "bun build src/index.ts --target=bun --outfile=dist/index.js --minify",
-    "dev": "bun run src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node18 --format=cjs --outfile=dist/index.cjs --minify",
+    "dev": "node dist/index.cjs",
     "test": "vitest",
     "test:run": "vitest run",
     "typecheck": "tsc --noEmit",
-    "install-status": "bun run bin/install.ts",
-    "uninstall-status": "bun run bin/uninstall.ts"
+    "install-status": "node bin/cli.cjs",
+    "uninstall-status": "node bin/cli.cjs --uninstall"
   },
   "devDependencies": {
+    "@types/node": "^18.19.0",
+    "esbuild": "^0.27.3",
     "typescript": "^5.8.2",
-    "vitest": "^3.1.1",
-    "@types/bun": "^1.2.5"
+    "vitest": "^3.1.1"
   },
   "files": [
     "bin/cli.cjs",
-    "dist/",
+    "dist/index.cjs",
+    "src/hooks/state-hook.sh",
     "README.md",
     "LICENSE"
   ],
@@ -44,6 +46,6 @@
   "author": "Whallysson Avelino <whallysson.dev@gmail.com>",
   "license": "MIT",
   "engines": {
-    "bun": ">=1.0.0"
+    "node": ">=18"
   }
 }

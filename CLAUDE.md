@@ -4,17 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is this
 
-`@whallysson/claude-status` is a statusline renderer for Claude Code CLI. It reads JSON from stdin (provided by Claude Code on each UI refresh), processes it through configurable components, and outputs ANSI-colored text to stdout. Zero dependencies, bun-native, ~15KB bundle.
+`@whallysson/claude-status` is a statusline renderer for Claude Code CLI. It reads JSON from stdin (provided by Claude Code on each UI refresh), processes it through configurable components, and outputs ANSI-colored text to stdout. Zero runtime dependencies, Node.js runtime, ~15KB bundle.
 
 ## Commands
 
 ```bash
-bun run build          # Bundle src/index.ts -> dist/index.js (minified, bun target)
-bun run dev            # Run src/index.ts directly
-bun run test           # Vitest in watch mode
-bun run test:run       # Vitest single run (CI)
-bun run typecheck      # tsc --noEmit
-bunx vitest run tests/unit/components/model.test.ts  # Run a single test file
+npm run build          # Bundle src/index.ts -> dist/index.cjs (minified, Node CJS target)
+npm run dev            # Run the built dist/index.cjs
+npm run test           # Vitest in watch mode
+npm run test:run       # Vitest single run (CI)
+npm run typecheck      # tsc --noEmit
+npx vitest run tests/unit/components/model.test.ts  # Run a single test file
 ```
 
 ## Architecture
@@ -53,7 +53,7 @@ Config defines `layout.lines[]`, each with `components[]` (IDs) and `separator`.
 
 ### Install mechanism
 
-`bin/cli.cjs` (CommonJS, runs on node or bun) copies the bundle to `~/.claude/claude-status/dist/index.js` and patches `~/.claude/settings.json` with `statusLine: { type: "command", command: "bun run ..." }`.
+`bin/cli.cjs` (CommonJS, runs on Node.js) copies the bundle to `~/.claude/claude-status/dist/index.cjs` and patches `~/.claude/settings.json` with `statusLine: { type: "command", command: "node '.../dist/index.cjs'" }`.
 
 ## Types
 

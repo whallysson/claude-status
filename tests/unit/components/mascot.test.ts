@@ -1,12 +1,14 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { getMascotLines, applyMascotPrefix, MASCOT_WIDTH } from '../../../src/components/mascot';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { getMascotLines, applyMascotPrefix, MASCOT_WIDTH, STATE_MARKER } from '../../../src/components/mascot';
 import { createTestContext, createTestInput } from '../../helpers';
+import { writeFileSync, unlinkSync } from 'fs';
 
 describe('getMascotLines', () => {
   const ctx = createTestContext();
 
   afterEach(() => {
     vi.useRealTimers();
+    try { unlinkSync(STATE_MARKER); } catch { /* noop */ }
   });
 
   it('returns exactly 3 lines', () => {
@@ -54,6 +56,88 @@ describe('getMascotLines', () => {
     expect(open[0]).not.toBe(blink[0]);
     expect(open[1]).toBe(blink[1]);
     expect(open[2]).toBe(blink[2]);
+  });
+});
+
+describe('hook-based activity detection', () => {
+  const ctx = createTestContext();
+  const input = createTestInput();
+
+  beforeEach(() => {
+    try { unlinkSync(STATE_MARKER); } catch { /* noop */ }
+  });
+
+  afterEach(() => {
+    try { unlinkSync(STATE_MARKER); } catch { /* noop */ }
+  });
+
+  it('detects active state from PreToolUse hook event', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+
+    const now = Math.floor(Date.now() / 1000);
+    writeFileSync(STATE_MARKER, `PreToolUse:${now}`);
+
+    const lines = getMascotLines(ctx, input);
+    expect(lines).toHaveLength(3);
+    // Active frame 0 has arms down body
+    expect(lines[1]).toContain('\u2597\u259C\u2588\u2588\u2588\u2588\u2588\u259B\u2596');
+  });
+
+  it('detects active state from UserPromptSubmit', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+
+    const now = Math.floor(Date.now() / 1000);
+    writeFileSync(STATE_MARKER, `UserPromptSubmit:${now}`);
+
+    const lines = getMascotLines(ctx, input);
+    // Active frame 0: arms down body
+    expect(lines[1]).toContain('\u2597\u259C\u2588\u2588\u2588\u2588\u2588\u259B\u2596');
+  });
+
+  it('detects idle state from Stop event', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1500); // mid-cycle, eyes open
+
+    const now = Math.floor(Date.now() / 1000);
+    writeFileSync(STATE_MARKER, `Stop:${now}`);
+
+    const lines = getMascotLines(ctx, input);
+    // Idle open eyes: top line has filled blocks
+    expect(lines[0]).toContain('\u2590\u259B\u2588\u2588\u2588\u259C\u258C');
+  });
+
+  it('treats stale running event (>60s) as idle', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1500); // mid-cycle, eyes open
+
+    const staleTimestamp = Math.floor(Date.now() / 1000) - 120;
+    writeFileSync(STATE_MARKER, `PreToolUse:${staleTimestamp}`);
+
+    const lines = getMascotLines(ctx, input);
+    // Should be idle despite PreToolUse because >60s stale
+    expect(lines[0]).toContain('\u2590\u259B\u2588\u2588\u2588\u259C\u258C');
+  });
+
+  it('falls back to hash heuristic when no marker file', () => {
+    // No marker file exists -- should not crash, falls back gracefully
+    const lines = getMascotLines(ctx, input);
+    expect(lines).toHaveLength(3);
+  });
+
+  it('handles malformed marker file gracefully', () => {
+    writeFileSync(STATE_MARKER, 'garbage-content');
+
+    const lines = getMascotLines(ctx, input);
+    expect(lines).toHaveLength(3);
+  });
+
+  it('handles empty marker file gracefully', () => {
+    writeFileSync(STATE_MARKER, '');
+
+    const lines = getMascotLines(ctx, input);
+    expect(lines).toHaveLength(3);
   });
 });
 
